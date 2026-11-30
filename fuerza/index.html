@@ -27,9 +27,9 @@ button.primary{background:var(--accent);color:#04200f;border-color:var(--accent)
 .scouter::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px)}
 .label{font-size:.75rem;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
-.power{font-size:clamp(3rem,13vw,7.5rem);font-weight:800;line-height:1;margin:6px 0 2px;
-  font-variant-numeric:tabular-nums;color:var(--accent);text-shadow:0 0 22px var(--glow)}
-.power.over{color:var(--hot);text-shadow:0 0 28px rgba(255,77,77,.7);animation:pulse .5s infinite alternate}
+.power{color:#f4f4ee}
+.power svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:14;stroke-linecap:square}
+.power.over{color:#ff6a55;animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:scale(1.03)}}
 .force{font-size:1.4rem;color:var(--ink);font-variant-numeric:tabular-nums}
 .banner{min-height:1.6em;margin-top:8px;font-weight:800;letter-spacing:.12em;color:var(--hot);text-transform:uppercase}
@@ -49,10 +49,11 @@ li{padding:2px 0} li small{color:var(--dim)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 label{font-size:.8rem;color:var(--dim)}
 input[type=range]{accent-color:var(--accent);width:150px}
+.grid>.card{min-width:0}
 input[type=number]{background:#06100a;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;width:100px;font:inherit}
 .log{max-height:120px;overflow:auto;font:12px/1.4 Consolas,monospace;color:var(--dim);white-space:pre-wrap}
 .note{font-size:.8rem;color:var(--dim);margin-top:10px;line-height:1.5}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.top{display:flex;flex-direction:column;gap:12px}
 .tier{text-align:center;min-width:130px}
 .tier svg{filter:drop-shadow(0 0 14px rgba(255,160,30,.55))}
 .tname{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffcc33;margin-top:2px;font-size:.95rem}
@@ -66,7 +67,46 @@ input[type=number]{background:#06100a;color:var(--ink);border:1px solid var(--li
 .bd.new svg{animation:pop .8s ease 2}
 @keyframes pop{50%{transform:scale(1.25);filter:drop-shadow(0 0 20px #ffb020)}}
 .flash{animation:flash .45s}
-@keyframes flash{0%{box-shadow:inset 0 0 120px rgba(77,255,136,.85)}100%{box-shadow:inset 0 0 60px rgba(77,255,136,.08)}}
+.simbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+#btnPunch{font-size:1.2rem;padding:14px 26px;background:var(--warn);color:#241a00;border-color:var(--warn)}
+#btnPunch:active{transform:scale(.96)}
+
+/* ---------- efecto "calculando" (cada pitido mueve la imagen) ---------- */
+/* pantalla de la máquina de golpes contra el cielo (dibujo propio) */
+.powerwrap{position:relative;isolation:isolate;overflow:hidden;min-width:0;margin-top:10px;padding:22px 24px 14px;
+  border-radius:14px;background:
+  radial-gradient(60px 26px at 12% 30%,rgba(255,255,255,.55),transparent 70%),
+  radial-gradient(90px 34px at 20% 40%,rgba(255,255,255,.4),transparent 70%),
+  radial-gradient(110px 40px at 92% 72%,rgba(255,255,255,.5),transparent 70%),
+  linear-gradient(180deg,#0f4fae,#2f7fd8 65%,#6fb2ea)}
+.machine{max-width:470px;margin:0 auto 8px}
+.lcd{padding:6%;background:#060609;border:4px solid #0b1826;outline:12px solid #4a6f8f;box-shadow:0 0 0 15px #0b1826;margin:15px 15px 0}
+.post{width:16%;height:26px;margin:15px auto 0;background:#4a6f8f;border:3px solid #0b1826;border-top:0;border-bottom-width:6px}
+.powerwrap .force{text-align:center;color:#fff;text-shadow:0 1px 4px #06213f}
+.powerwrap .force .label{display:block;color:#dcefff}
+.scouter>.label,.banner,.calc{text-align:center}
+.calc i{margin-left:auto;margin-right:auto}
+@media(max-width:500px){.powerwrap{padding:16px 4px 10px}.lcd{margin:15px 15px 0}}
+.calc{display:none;min-height:1.6em;margin-top:8px;font-weight:800;letter-spacing:.3em;color:var(--accent);text-transform:uppercase}
+.calc b::after{content:"";animation:dots .9s steps(1) infinite}
+@keyframes dots{25%{content:"."}50%{content:".."}75%{content:"..."}}
+.calc i{display:block;height:6px;margin-top:6px;border-radius:4px;background:var(--accent);box-shadow:0 0 12px var(--accent);width:0}
+.scouter.calculating{border-color:var(--accent)}
+.scouter.calculating .calc{display:block}
+.scouter.calculating .banner{display:none}
+.scouter.calculating .power{color:#f4f4ee;animation:none;opacity:.75}
+.scouter.calculating .power.hold{opacity:.3}
+.scouter.calculating .tier{opacity:.12}
+
+/* ---------- campanadas: el número relumbra con cada una ---------- */
+.scouter.reveal{border-color:#ffd21f}
+.scouter.reveal .power{animation:none;filter:drop-shadow(0 0 8px #ffd21f)}
+.burst{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 30% 35%,#fff,rgba(255,215,60,.55) 35%,transparent 72%)}
+.powerwrap::before{content:"";position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,220,90,.35) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(closest-side,#000 15%,transparent);mask:radial-gradient(closest-side,#000 15%,transparent);
+  opacity:0;pointer-events:none;z-index:-1}
 </style>
 </head>
 <body>
@@ -76,16 +116,25 @@ input[type=number]{background:#06100a;color:var(--ink);border:1px solid var(--li
     <div class="status" id="status">Sin conexión</div>
     <div class="row" style="margin:0">
       <button class="primary" id="btnConnect">Conectar Arduino</button>
-      <button id="btnDemo">Modo demo</button>
     </div>
   </header>
 
+  <div class="simbar">
+    <button id="btnPunch">👊 Simular golpe</button>
+    <button id="btnMusic" hidden>🎵 Música</button>
+    <span class="status" id="sndState">Pulsa el botón (o la barra espaciadora)</span>
+  </div>
+
   <section class="scouter" id="scouter">
+    <div class="burst" id="burst"></div>
     <div class="label">Nivel de poder del último golpe</div>
     <div class="top">
-      <div>
-        <div class="power" id="power">0</div>
-        <div class="force"><span id="force">0.0</span> N · <span id="forceKg">0.0</span> kg <span class="label">· fuerza pico</span></div>
+      <div class="powerwrap">
+        <div class="machine">
+          <div class="lcd"><div class="power" id="power" role="img" aria-label="0"></div></div>
+          <div class="post"></div>
+        </div>
+        <div class="force"><span id="force">0.0</span> N · <span id="forceKg">0.0</span> kg <span class="label">fuerza pico</span></div>
       </div>
       <div class="tier">
         <div id="tierBadge"></div>
@@ -93,7 +142,8 @@ input[type=number]{background:#06100a;color:var(--ink);border:1px solid var(--li
         <div class="tnext" id="tierNext"></div>
       </div>
     </div>
-    <div class="banner" id="banner"></div>
+    <div class="calc" aria-live="polite"><b>Calculando</b><i id="calcBar"></i></div>
+    <div class="banner" id="banner" aria-live="polite"></div>
     <div class="bar"><i id="barFill"></i><u id="barPeak"></u><span id="barNow">0 N</span></div>
     <div class="scale"><span>0 N</span><span>500</span><span>1000</span><span>1500</span><span id="scaleMax">2000 N</span></div>
   </section>
@@ -129,6 +179,9 @@ input[type=number]{background:#06100a;color:var(--ink);border:1px solid var(--li
       <div class="row">
         <label><input type="checkbox" id="inv"> Invertir signo (marcar si al empujar la lectura baja)</label>
       </div>
+      <div class="row">
+        <label><input type="checkbox" id="snd"> Sonido (cálculo y campana)</label>
+      </div>
       <div class="note">Con ×10, un golpe de 900 N marca 9000. Sube la sensibilidad (número menor) si no detecta golpes suaves; bájala si marca golpes que no diste.</div>
     </div>
     <div class="card">
@@ -151,6 +204,9 @@ input[type=number]{background:#06100a;color:var(--ink);border:1px solid var(--li
   </p>
 </main>
 
+<!-- audios opcionales: solo existen en tu computador -->
+<script src="sonido-local.js" onerror="this.remove()"></script>
+<script src="musica-local.js" onerror="this.remove()"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -158,6 +214,7 @@ const SCALE_MAX = 2000;      // N, fondo de escala de la barra
 const WARN_N = 1500;         // N, aviso de cercanía al límite de las celdas
 const HIT_WINDOW_MS = 700;   // ventana para quedarse con el pico de un golpe
 const BASE_LEN = 24;         // muestras para la línea base
+const CALC_MS = 2400;        // duración del "calculando" antes de mostrar el resultado
 
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -167,7 +224,8 @@ const store = {
 const S = {
   thr: store.get("fp_thr", 12), mult: store.get("fp_mult", 10), sign: store.get("fp_sign", 1),
   best: store.get("fp_best", 0), hits: store.get("fp_hits", []),
-  ring: [], hit: null, live: 0, peakShown: 0, peakShownAt: 0,
+  sound: store.get("fp_sound", 1), music: store.get("fp_music", 1),
+  ring: [], hit: null, busy: false, live: 0, peakShown: 0, peakShownAt: 0,
   port: null, reader: null, writer: null, demoTimer: null, demoInject: 0
 };
 
@@ -272,24 +330,151 @@ function drawLive(rel, now){
   $("barPeak").style.left = "calc(" + (Math.min(S.peakShown, SCALE_MAX)/SCALE_MAX*100) + "% - 3px)";
 }
 
+/* Un golpe detectado: "calculando" y después las campanadas con el resultado.
+   La imagen sigue al audio: cada pitido cambia el número y cada campanada lo hace relumbrar.
+   Mientras calcula se ignoran otros golpes (por ejemplo, el rebote de la plataforma). */
+let timer = null;
+
+// Momentos (en segundos) en que el sonido sube de golpe: sirven para pitidos y campanadas.
+function findBeats(buffer, from, to, minGap, sens){
+  const x = buffer.getChannelData(0), sr = buffer.sampleRate, hop = Math.round(sr * .01), env = [];
+  for (let i = Math.floor(Math.max(0, from) * sr); i + hop <= Math.min(x.length, to * sr); i += hop){
+    let e = 0; for (let j = i; j < i + hop; j++){ const d = x[j] - (x[j-1] || 0); e += d * d; }
+    env.push(Math.sqrt(e / hop));
+  }
+  const max = env.reduce((m, v) => Math.max(m, v), 1e-9);
+  const rise = env.map((v, i) => i ? v - Math.min(...env.slice(Math.max(0, i - 5), i)) : v);
+  const picked = [];
+  rise.map((r, i) => [r, i]).filter(p => p[0] > max * sens).sort((a, b) => b[0] - a[0])
+    .forEach(p => { if (picked.every(k => Math.abs(k - p[1]) * .01 >= minGap)) picked.push(p[1]); });
+  return picked.sort((a, b) => a - b).map(i => Math.max(0, from) + i * .01);
+}
+// Pitidos del sonido propio de la página: cada vez más seguidos.
+function synthBeats(sec){
+  const beats = []; let x = .02, gap = .17;
+  while (x < sec - .12){ beats.push(x); x += gap; gap = Math.max(.05, gap * .91); }
+  return beats;
+}
+function buildTimeline(twice){
+  if (clip){                      // audio del medidor: los pitidos y campanadas se leen del propio audio
+    const { buffer, cut } = clip;
+    const strikes = findBeats(buffer, cut - .15, buffer.duration, .35, .3);
+    let reveal = cut;
+    if (strikes.length && Math.abs(strikes[0] - cut) < .3) reveal = strikes[0]; else strikes.unshift(cut);
+    return { beats: findBeats(buffer, 0, cut - .08, .1, .12), reveal, strikes, end: buffer.duration };
+  }
+  const reveal = CALC_MS / 1000, strikes = twice ? [reveal, reveal + .45] : [reveal];
+  return { beats: synthBeats(reveal), reveal, strikes, end: strikes[strikes.length - 1] + 2.6 };
+}
+
+/* ---------- lo que se ve ---------- */
+const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Números de trazo recto, como los de la pantalla de la máquina: [ancho, dibujo]
+const GLYPH = {
+  "0":[60,"M8 8H52V92H8Z"], "1":[24,"M12 8V92"], "2":[60,"M8 8H52V50H8V92H52"], "3":[60,"M8 8H52V92H8M14 50H52"],
+  "4":[60,"M8 8V58H50M46 8V92"], "5":[60,"M52 8H8V50H52V92H8"], "6":[60,"M52 8H8V92H52V50H8"], "7":[60,"M8 8H52V92"],
+  "8":[60,"M8 8H52V92H8ZM8 50H52"], "9":[60,"M52 50H8V8H52V92H8"], "-":[44,"M10 50H34"]
+};
+function setPower(value){
+  const chars = [...String(value)], gap = 20;
+  const total = chars.reduce((w, c) => w + GLYPH[c][0], 0) + gap * (chars.length - 1);
+  const width = Math.max(300, total);               // la pantalla no cambia de tamaño hasta 4 cifras
+  let x = (width - total) / 2;
+  const paths = chars.map(c => { const p = '<path transform="translate(' + x + ' 0)" d="' + GLYPH[c][1] + '"/>'; x += GLYPH[c][0] + gap; return p; });
+  $("power").innerHTML = '<svg viewBox="-4 -2 ' + (width + 8) + ' 104" aria-hidden="true">' + paths.join("") + '</svg>';
+  $("power").setAttribute("aria-label", value);
+}
+const randomPower = () => setPower(Math.floor(Math.random() * 90000 + 100));
+const glow = (a, b, c) => "drop-shadow(0 0 " + a + "px #fff) drop-shadow(0 0 " + b + "px #ffd21f) drop-shadow(0 0 " + c + "px #ffa000)";
+function showBeat(i, total){
+  randomPower();
+  $("calcBar").style.width = ((i + 1) / total * 100) + "%";
+  if (calm()) return;
+  $("power").animate([
+    { transform: "scale(1.07)", opacity: 1, filter: "drop-shadow(0 0 9px #fff)" },
+    { transform: "scale(1)", opacity: .65, filter: "drop-shadow(0 0 0px #fff)" }], { duration: 110, easing: "ease-out" });
+}
+function showStrike(i, seconds){
+  const ms = Math.max(.45, seconds) * 1000;
+  if (calm()){ $("power").animate([{ filter: glow(6, 18, 30) }, { filter: glow(0, 8, 0) }], { duration: ms }); return; }
+  $("power").animate([
+    { transform: "scale(1.18)", filter: glow(9, 24, 44), offset: 0 },
+    { transform: "scale(1)", filter: glow(3, 18, 28), offset: Math.min(.35, 200 / ms) },
+    { transform: "scale(1)", filter: glow(0, 8, 0), offset: 1 }], { duration: ms, easing: "ease-out" });
+  $("burst").animate([{ opacity: .85 }, { opacity: 0 }], { duration: Math.min(ms, 420), easing: "ease-out" });
+  $("tierBadge").animate([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 300, easing: "ease-out" });
+  document.querySelector(".powerwrap").animate([
+    { opacity: 1, transform: "scale(.4) rotate(" + (i * 25) + "deg)" },
+    { opacity: 0, transform: "scale(1.1) rotate(" + (i * 25 + 45) + "deg)" }], { duration: ms, pseudoElement: "::before" });
+}
+// Reloj del audio (compensa el retraso de la salida); sin sonido usa el reloj normal.
+function audioClock(){
+  const ctx = audio(), p0 = performance.now();
+  if (!ctx || ctx.state !== "running") return () => (performance.now() - p0) / 1000;
+  const t0 = ctx.currentTime, delay = ctx.outputLatency || ctx.baseLatency || 0;
+  return () => ctx.currentTime - t0 - delay;
+}
+function runTimeline(tl, force, elapsed){
+  let b = 0, k = 0, revealed = false, held = false;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const t = elapsed();
+    if (!revealed){
+      let last = -1;
+      while (b < tl.beats.length && t >= tl.beats[b]) last = b++;
+      if (last >= 0) showBeat(last, tl.beats.length);
+      // silencio entre el último pitido y la primera campanada: el número queda en espera
+      if (!held && b === tl.beats.length && b > 0 && t > tl.beats[b-1] + .15 && t < tl.reveal){
+        held = true; setPower("-----"); $("power").classList.add("hold"); $("calcBar").style.width = "100%";
+      }
+      if (t >= tl.reveal){ revealed = true; revealHit(force); }
+    }
+    while (revealed && k < tl.strikes.length && t >= tl.strikes[k]){
+      const next = k + 1 < tl.strikes.length ? tl.strikes[k+1] : tl.end;
+      showStrike(k, next - tl.strikes[k]); k++;
+    }
+    if (revealed && t >= tl.end){ clearInterval(timer); $("scouter").classList.remove("reveal"); duck(false); }
+  }, 15);
+}
+
 function registerHit(force){
+  if (S.busy) return;
+  S.busy = true;
+  S.simHit = !!S.demoTimer;      // un golpe simulado no se guarda
+  const sc = $("scouter");
+  sc.classList.remove("reveal");
+  sc.classList.add("calculating");
+  $("power").classList.remove("hold");
+  $("calcBar").style.width = "0";
+  $("force").textContent = $("forceKg").textContent = "---";
+  randomPower();
+  const tl = buildTimeline(tierOf(power(force)).n > tierOf(power(S.best)).n);
+  const elapsed = audioClock();
+  duck(true);
+  calcSound(tl);
+  runTimeline(tl, force, elapsed);
+}
+
+function revealHit(force){
+  S.busy = false;
+  $("power").classList.remove("hold");
   const p = power(force);
   const prevTier = tierOf(power(S.best));
   $("force").textContent = fmt(force);
   $("forceKg").textContent = fmt(kg(force));
-  $("power").textContent = p.toLocaleString("es-CL");
+  setPower(p);
   const over = p > 9000;
   $("power").classList.toggle("over", over);
   let msg = over ? "¡Supera los 9000!" : (force > WARN_N ? "Cerca del límite de las celdas" : "");
-  const sc = $("scouter"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash");
-  if (force > S.best){ S.best = force; store.set("fp_best", S.best); }
+  const sc = $("scouter"); sc.classList.remove("calculating", "reveal"); void sc.offsetWidth; sc.classList.add("reveal");
+  if (force > S.best){ S.best = force; if (!S.simHit) store.set("fp_best", S.best); }
   const nt = tierOf(power(S.best));
   const unlocked = nt.n > prevTier.n;
   if (unlocked) msg = "¡Desbloqueaste: " + nt.name + "!";
   $("banner").textContent = msg;
   showTier(p);
-  S.hits.unshift({ f: force, t: Date.now() }); S.hits = S.hits.slice(0, 10); store.set("fp_hits", S.hits);
-  renderMeta(unlocked ? nt.n : 0); beep(unlocked ? force * 1.4 : force);
+  S.hits.unshift({ f: force, t: Date.now() }); S.hits = S.hits.slice(0, 10); if (!S.simHit) store.set("fp_hits", S.hits);
+  renderMeta(unlocked ? nt.n : 0); bellSound(unlocked);
 }
 
 function renderMeta(newTierN){
@@ -309,18 +494,95 @@ function renderMeta(newTierN){
   });
 }
 
-/* ---------- sonido ---------- */
+/* ---------- sonido (sintetizado aquí mismo, sin archivos) ---------- */
 let actx;
-function beep(force){
+function audio(){
+  if (!S.sound) return null;
   try{
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = "sawtooth"; o.frequency.setValueAtTime(180, actx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(180 + Math.min(force, 1500), actx.currentTime + .25);
-    g.gain.setValueAtTime(.18, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .35);
-    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .4);
-  }catch(e){}
+    if (!actx || actx.state === "closed") actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }catch(e){ return null; }
 }
+// Salida común con limitador: permite subir el volumen sin que distorsione.
+function output(ctx){
+  if (!ctx.salida){ ctx.salida = ctx.createDynamicsCompressor(); ctx.salida.connect(ctx.destination); }
+  return ctx.salida;
+}
+// Un sonido que va de la frecuencia f0 a f1: sube a "vol" en "attack" segundos y se apaga al final.
+function tone(ctx, type, f0, f1, t0, dur, vol, attack){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + (attack || .006));
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g); g.connect(output(ctx)); o.start(t0); o.stop(t0 + dur + .03);
+}
+// Rastreador calculando: pitidos cada vez más seguidos sobre un zumbido que sube.
+function calcSound(tl){
+  stopClip();
+  if (clip){ playClip(); return; }
+  const ctx = audio(); if (!ctx) return;
+  const t = ctx.currentTime, sec = tl.reveal;
+  tl.beats.forEach((b, i) => { const f = i % 2 ? 2350 : 1760; tone(ctx, "square", f, f * 1.04, t + b, .06, .25); });
+  tone(ctx, "sawtooth", 110, 620, t + .01, sec - .08, .28, sec - .25);
+}
+// Campana: varios armónicos que se apagan lentamente. Suena dos veces si se desbloquea una insignia.
+function bellSound(twice){
+  if (clip) return;                       // el audio del medidor ya trae las campanadas
+  const ctx = audio(); if (!ctx) return;
+  const strike = (t, base) => [[1, .7, 3], [2, .4, 2.2], [2.76, .28, 1.6], [5.4, .16, .9], [8.93, .08, .45]]
+    .forEach(([m, v, d]) => tone(ctx, "sine", base * m, base * m, t, d, v, .004));
+  const t = ctx.currentTime + .02;
+  strike(t, 880);
+  if (twice) strike(t + .45, 1175);
+}
+// El navegador solo deja sonar después de un clic o una tecla.
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, e => {
+  audio();
+  if (!(e.target.closest && e.target.closest("#btnMusic"))) startMusic();
+}));
+
+/* ---------- música de fondo (musica-local.js, solo en este computador) ---------- */
+const MUSIC_VOL = .3;        // volumen normal
+const MUSIC_DUCK = .08;      // volumen mientras calcula y suena la campana
+let music = null, musicSource = null, musicGain = null, ducked = false;
+function startMusic(){
+  if (!music || !S.music || musicSource) return;
+  const ctx = audio(); if (!ctx) return;
+  musicGain = ctx.createGain(); musicGain.gain.value = 0;
+  musicSource = ctx.createBufferSource(); musicSource.buffer = music; musicSource.loop = true;
+  musicSource.connect(musicGain); musicGain.connect(ctx.destination); musicSource.start();
+  duck(ducked);
+}
+function stopMusic(){ if (musicSource){ try{ musicSource.stop(); }catch(e){} musicSource = musicGain = null; } }
+function duck(on){
+  ducked = on;
+  if (musicGain) musicGain.gain.setTargetAtTime(on ? MUSIC_DUCK : MUSIC_VOL, actx.currentTime, on ? .22 : 1.1);   // baja y sube de a poco
+}
+function showMusicButton(){ $("btnMusic").textContent = S.music ? "🎵 Música: sí" : "🔇 Música: no"; }
+(async () => {
+  const m = window.MUSICA_LOCAL; if (!m) return;
+  const bytes = Uint8Array.from(atob(m.base64), ch => ch.charCodeAt(0));
+  music = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes.buffer);
+  $("btnMusic").hidden = false; showMusicButton();
+})().catch(() => {});
+
+/* ---------- audio del medidor (sonido-local.js, solo en este computador) ---------- */
+// Si el archivo no existe, suena el efecto creado por la página.
+let clip = null, clipSource = null;
+function stopClip(){ if (clipSource){ try{ clipSource.stop(); }catch(e){} clipSource = null; } }
+function playClip(){
+  const ctx = audio(); if (!ctx) return;
+  clipSource = ctx.createBufferSource();
+  clipSource.buffer = clip.buffer; clipSource.connect(ctx.destination); clipSource.start();
+}
+(async () => {
+  const l = window.SONIDO_LOCAL; if (!l) return;
+  const bytes = Uint8Array.from(atob(l.base64), ch => ch.charCodeAt(0));
+  const buffer = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes.buffer);
+  clip = { buffer, cut: l.revealAt };       // cut = segundo de la primera campanada
+})().catch(() => {});
 
 /* ---------- Web Serial ---------- */
 async function connect(){
@@ -336,15 +598,20 @@ async function connect(){
   }catch(e){ setStatus("No se pudo conectar: " + e.message); S.port = null; }
 }
 async function disconnect(){
+  if (S.closing) return;
+  S.closing = true;
   try{ if (S.reader) await S.reader.cancel(); }catch(e){}
+  try{ await S.closed; }catch(e){}   // el puerto sigue bloqueado hasta que termina el pipe de lectura
   try{ if (S.writer){ S.writer.releaseLock(); } }catch(e){}
-  try{ if (S.port) await S.port.close(); }catch(e){}
-  S.port = S.reader = S.writer = null; S.ring = []; S.hit = null;
-  $("btnConnect").textContent = "Conectar Arduino"; setStatus("Sin conexión");
+  let error = null;
+  try{ if (S.port) await S.port.close(); }catch(e){ error = e; log("# no se pudo liberar el puerto: " + e.message); }
+  S.port = S.reader = S.writer = S.closed = null; S.ring = []; S.hit = null; S.closing = false;
+  $("btnConnect").textContent = "Conectar Arduino";
+  setStatus(error ? "No se liberó el puerto: recarga la página" : "Sin conexión");
 }
 async function readLoop(){
   const dec = new TextDecoderStream();
-  const closed = S.port.readable.pipeTo(dec.writable).catch(()=>{});
+  const closed = S.closed = S.port.readable.pipeTo(dec.writable).catch(()=>{});
   S.reader = dec.readable.getReader();
   let buf = "", got = false;
   try{
@@ -371,22 +638,50 @@ async function send(cmd){
   await S.writer.write(new TextEncoder().encode(cmd + "\n"));
 }
 
-/* ---------- modo demo (sin Arduino) ---------- */
+/* ---------- simulación (sin Arduino) ---------- */
+// Genera lecturas como las del sensor para que el golpe pase por la misma detección.
 function startDemo(){
-  if (S.port) return;
-  S.ring = []; S.hit = null; $("btnDemo").textContent = "Detener demo"; setStatus("<b>Modo demo</b> · datos simulados (pulsa la barra espaciadora para dar un golpe)");
+  if (S.port || S.demoTimer) return;
+  S.hit = null; sampleCount = WARMUP; reseed(24);
+  setStatus("<b>Simulación</b> · sin Arduino, los golpes no se guardan");
   S.demoTimer = setInterval(() => {
     let v = 24 + (Math.random() - .5) * 3;
     if (S.demoInject > 0){ v += S.demoInject; S.demoInject *= .35; if (S.demoInject < 3) S.demoInject = 0; }
     onSample(v, performance.now());
   }, 100);
 }
-function stopDemo(){ if (S.demoTimer){ clearInterval(S.demoTimer); S.demoTimer = null; $("btnDemo").textContent = "Modo demo"; if(!S.port) setStatus("Sin conexión"); } }
-document.addEventListener("keydown", e => { if (e.code === "Space" && S.demoTimer){ e.preventDefault(); S.demoInject = 150 + Math.random() * 1100; } });
+function stopDemo(){
+  if (!S.demoTimer) return;
+  clearInterval(S.demoTimer); S.demoTimer = null; S.demoInject = 0; S.hit = null;
+  // vuelve al récord y a los golpes reales que estaban guardados
+  S.best = store.get("fp_best", 0); S.hits = store.get("fp_hits", []); renderMeta();
+  if (!S.port) setStatus("Sin conexión");
+}
+function punch(){
+  if (S.port){ $("sndState").textContent = "Con el Arduino conectado, golpea la plataforma"; return; }
+  if (S.busy || S.hit || S.demoInject > 0) return;
+  audio();
+  startDemo();
+  S.demoInject = 150 + Math.random() * 1750;
+  setTimeout(showSoundState, 300);
+}
+function showSoundState(){
+  $("sndState").textContent = !S.sound ? "Sonido apagado: actívalo en Ajustes" :
+    actx && actx.state === "running" ? "🔊 Sonido activo (si no se oye, sube el volumen del equipo y de la pestaña)" :
+    "El navegador bloqueó el sonido: haz clic otra vez";
+}
+document.addEventListener("keydown", e => {
+  if (e.code !== "Space" || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  e.preventDefault(); if (!e.repeat) punch();
+});
 
 /* ---------- interfaz ---------- */
 $("btnConnect").onclick = () => S.port ? disconnect() : connect();
-$("btnDemo").onclick = () => S.demoTimer ? stopDemo() : startDemo();
+$("btnPunch").onclick = punch;
+$("btnMusic").onclick = () => {
+  S.music = S.music ? 0 : 1; store.set("fp_music", S.music); showMusicButton();
+  if (S.music) startMusic(); else stopMusic();
+};
 $("btnTare").onclick = () => { send("t"); S.ring = []; };
 $("btnCal").onclick = () => { const g = parseFloat($("calG").value); if (g > 0){ send("c " + g); } };
 $("btnResetBest").onclick = () => { S.best = 0; S.hits = []; store.set("fp_best", 0); store.set("fp_hits", []); renderMeta(); };
@@ -394,9 +689,12 @@ $("thr").value = S.thr; $("thrV").textContent = S.thr;
 $("mult").value = S.mult; $("multV").textContent = S.mult;
 $("thr").oninput = e => { S.thr = +e.target.value; $("thrV").textContent = S.thr; store.set("fp_thr", S.thr); };
 $("mult").oninput = e => { S.mult = +e.target.value; $("multV").textContent = S.mult; store.set("fp_mult", S.mult); renderMeta(); };
+$("snd").checked = !!S.sound;
+$("snd").onchange = e => { S.sound = e.target.checked ? 1 : 0; store.set("fp_sound", S.sound); if (S.sound) bellSound(false); else { stopClip(); if (actx) actx.suspend(); } };
 $("inv").checked = S.sign === -1;
 $("inv").onchange = e => { S.sign = e.target.checked ? -1 : 1; store.set("fp_sign", S.sign); sampleCount = 0; maxRel = 0; S.ring = []; S.hit = null; };
 renderMeta();
+setPower(0);
 window.__fp = { S, onSample, registerHit };   // para pruebas
 </script>
 </body>
